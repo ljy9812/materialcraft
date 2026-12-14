@@ -27,8 +27,7 @@ pub fn main_toolbar(app: &mut MaterialCraftApp, ui: &mut Ui) {
             let branding_width = name_width + 20.0 + ui.spacing().item_spacing.x;
             // Six buttons, the two spacers between the command groups, and a gap between each pair
             // of the eight items. Exact because `icon_button` allocates its fixed square.
-            let commands_width =
-                COMMAND_COUNT as f32 * COMMAND_BUTTON + 2.0 * COMMAND_SPACER + (COMMAND_COUNT + 1) as f32 * ui.spacing().item_spacing.x;
+            let commands_width = COMMAND_COUNT as f32 * COMMAND_BUTTON + 2.0 * COMMAND_SPACER + (COMMAND_COUNT + 1) as f32 * ui.spacing().item_spacing.x;
             let available = ui.available_width();
             let show_branding = available - commands_width >= branding_width;
             let strip_width = if show_branding { available - branding_width } else { available };
@@ -163,8 +162,7 @@ mod tests {
         let very_narrow = harness_at(VIEWPORT, |_| {});
         assert!(very_narrow.query_by_label("MaterialCraft").is_none(), "no room for the branding");
 
-        let rects: Vec<egui::Rect> =
-            very_narrow.get_all(By::new().role(egui::accesskit::Role::Button)).map(|button| button.rect()).collect();
+        let rects: Vec<egui::Rect> = very_narrow.get_all(By::new().role(egui::accesskit::Role::Button)).map(|button| button.rect()).collect();
         assert_eq!(rects.len(), 6, "the command strip keeps every command");
         let content_left = rects.iter().map(|rect| rect.min.x).fold(f32::INFINITY, f32::min);
         let content_right = rects.iter().map(|rect| rect.max.x).fold(f32::NEG_INFINITY, f32::max);
