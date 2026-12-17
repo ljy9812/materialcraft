@@ -63,6 +63,9 @@ pub struct MaterialCraftApp {
     #[cfg(not(target_arch = "wasm32"))]
     autosave_worker: Option<std::thread::JoinHandle<()>>,
     styled: Option<(theme::Brightness, theme::Accent)>,
+    /// Last window title sent to the viewport; sending a viewport command requests a repaint,
+    /// so only changed titles may be sent or an idle window would redraw forever.
+    window_title_sent: Option<String>,
     /// Release checks and the update prompt (desktop only)
     #[cfg(all(not(target_arch = "wasm32"), not(target_env = "ohos")))]
     pub(crate) updates_rt: crate::updates_ui::Runtime,
@@ -201,6 +204,7 @@ impl MaterialCraftApp {
             #[cfg(not(target_arch = "wasm32"))]
             autosave_worker: None,
             styled: None,
+            window_title_sent: None,
             #[cfg(all(not(target_arch = "wasm32"), not(target_env = "ohos")))]
             updates_rt: crate::updates_ui::Runtime::default(),
             #[cfg(all(not(target_arch = "wasm32"), not(target_env = "ohos")))]
@@ -613,7 +617,11 @@ impl MaterialCraftApp {
 
         crate::unsaved::finish_quit(self, ctx);
         control::poll(self, ctx);
-        ctx.send_viewport_cmd(egui::ViewportCommand::Title(self.window_title()));
+        let title = self.window_title();
+        if self.window_title_sent.as_deref() != Some(title.as_str()) {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));
+            self.window_title_sent = Some(title);
+        }
         web_files::poll(self);
         #[cfg(all(not(target_arch = "wasm32"), not(target_env = "ohos")))]
         crate::native_dialogs::poll(self);
